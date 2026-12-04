@@ -1,0 +1,23 @@
+﻿--------------------------------------------------
+13:01:33 - Application startup
+13:01:34 - Settings file not found, creating new one.
+1:01:35 PM - Bulk Crap Uninstaller v6.2 Portable x64
+1:01:36 PM - [Performance] Factory ChocolateyFactory took 4ms to finish
+1:01:37 PM - [Performance] Running command F:\Tools\BCUninstaller_6.2.0_portable\win-x64\OculusHelper.exe /query took 201ms
+1:01:37 PM - [Performance] Factory OculusFactory took 300ms to finish
+1:01:37 PM - [Performance] Factory PredefinedFactory took 0ms to finish
+1:01:37 PM - [Performance] Factory ScoopFactory took 9ms to finish
+1:01:37 PM - [Performance] Built MSI component lookup in 1.39 seconds
+1:01:37 PM - [Performance] Running command F:\Tools\BCUninstaller_6.2.0_portable\win-x64\ScriptHelper.exe list took 598ms
+1:01:37 PM - [Performance] Factory ScriptFactory took 675ms to finish
+1:01:38 PM - [Performance] Running command F:\Tools\BCUninstaller_6.2.0_portable\win-x64\SteamHelper.exe steam took 152ms
+1:01:38 PM - [Performance] Running command F:\Tools\BCUninstaller_6.2.0_portable\win-x64\SteamHelper.exe l /i took 269ms
+1:01:38 PM - [Performance] Factory SteamFactory took 536ms to finish
+1:01:38 PM - [Performance] Factory RegistryFactory took 2154ms to finish
+1:01:38 PM - FastSizeGenerator: Everything search engine is not available - One or more errors occurred. (es.exe failed to connect to Everything: Error 8: Everything IPC window not found. Please make sure Everything is running.)
+1:01:38 PM - Cache hits: 0/166
+1:01:42 PM - [Performance] Running command F:\Tools\BCUninstaller_6.2.0_portable\win-x64\StoreAppHelper.exe /query took 3948ms
+1:01:42 PM - [Performance] Factory StoreAppFactory took 4251ms to finish
+1:01:42 PM - [Performance] Factory DirectoryFactory took 2201ms to finish
+1:01:42 PM - Cache hits: 0/300
+1:03:07 PM - The current version is the latest

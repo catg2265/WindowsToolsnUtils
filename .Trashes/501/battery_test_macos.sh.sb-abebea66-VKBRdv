@@ -1,0 +1,192 @@
+#!/bin/bash
+
+# -----------------------------
+# Mac Battery Quick Test - Dobbeltklik version
+# -----------------------------
+
+DURATION_MINUTES=15
+
+echo "Preparing Mac for battery test..."
+
+# -----------------------------
+# Prevent Sleep / Display Off
+# -----------------------------
+
+caffeinate -dimsu &
+CAFFEINATE_PID=$!
+
+# Ensure cleanup on exit
+cleanup() {
+    echo "Stopping test..."
+
+    kill $LOAD_PID 2>/dev/null
+    kill $CAFFEINATE_PID 2>/dev/null
+
+    exit
+}
+trap cleanup EXIT INT TERM
+
+# -----------------------------
+# Battery Helper
+# -----------------------------
+
+# Get starting battery %
+get_battery() {
+    pmset -g batt | grep -Eo '[0-9]+%' | head -1 | tr -d '%'
+}
+
+startPercent=$(get_battery)
+startTime=$(date +%s)
+
+echo "Starting battery: $startPercent%"
+echo "Start time: $startTime"
+
+# -----------------------------
+# Adaptive CPU Scaling
+# -----------------------------
+
+CPU_CORES=$(sysctl -n hw.logicalcpu)
+CPU_FREQ=$(sysctl -n hw.cpufrequency)
+
+if [ -z "$CPU_FREQ" ]; then
+    CPU_FREQ_MHZ = 2000
+else
+    CPU_FREQ_MHZ=$((CPU_FREQ / 1000000))
+fi
+
+BASE_FREQ_MHZ=2500
+BASE_ITERATIONS=35000
+
+ITERATIONS=$(($BASE_ITERATIONS * $CPU_FREQ_MHZ / $BASE_FREQ_MHZ))
+if [[ "$ITERATIONS" -lt 10000 ]]; then
+    ITERATIONS = 10000
+fi
+
+echo "CPU cores: $CPU_CORES"
+echo "CPU Frequency: $CPU_FREQ_MHZ MHz"
+echo "Loop iterations: $ITERATIONS"
+
+# -----------------------------
+# Functions
+# -----------------------------
+
+# CPU load function
+cpu_load() {
+    while true; do
+        for ((i=1;i<=ITERATIONS;i++)); do
+            #echo "scale=6; sqrt($i) * e(0.7 * ($i^0.7))" | bc -l > /dev/null
+            x=$i
+            x=$((x * x))
+            x=$((x / 3 + 7))
+        done
+
+        # Disk activity
+        TMP="/tmp/battery_test.tmp"
+        head -c $((RANDOM % 4000 + 1000)) /dev/urandom > "$TMP"
+        rm -f "$TMP"
+
+        # Network activity
+        curl -s --max-time 3 https://www.wikipedia.org > /dev/null
+
+        sleep 0.5
+    done
+}
+
+progress_bar() {
+    start_time=$(date +%s)
+    duration_seconds=$((DURATION_MINUTES * 60))
+
+    spinner='|/-\'
+    i=0
+
+    while kill -0 "$LOAD_PID" 2>/dev/null; do
+        now=$(date +%s)
+        elapsed=$((now - start_time))
+
+        percent=$((elapsed * 100 / duration_seconds))
+        [ "$percent" -gt 100 ] && percent=100
+
+        filled=$((percent / 2))
+        empty=$((50-filled))
+
+        bar=$(printf "%${filled}s" | tr ' ' '#')
+        space=$(printf "%${empty}s")
+
+        spin_char=${spinner:i++%${#spinner}:1}
+
+        printf "\r[%s%s] %3d%%" "$bar" "$space" "$percent" "$spin_char"
+
+        sleep 0.1
+    done
+
+    # Finish line
+    printf "\r[##################################################] 100%%\n"
+    wait "$LOAD_PID"
+}
+
+# Start CPU load in background
+cpu_load &
+LOAD_PID=$!
+
+progress_bar
+
+# -----------------------------
+# Adaptive Duration
+# -----------------------------
+testExtended=false
+
+while true; do
+    sleep $(( DURATION_MINUTES * 60 ))
+    currentPercent=$(get_battery)
+    drop=$(( startPercent - currentPercent ))
+
+    if [ "$drop" -lt 2 ] && [ "$testExtended" = false ]; then
+        echo "Battery drop too small ($drop%). Extending test another $DURATION_MINUTES minutes..."
+        testExtended=true
+    else
+        break
+    fi
+done
+
+# -----------------------------
+# Final Calculation
+# -----------------------------
+endPercent=$(get_battery)
+endTime=$(date +%s)
+
+echo "Ending battery: $endPercent%"
+
+#kill $LOAD_PID 2>/dev/null
+
+get_battery_health() {
+    design=$(ioreg -r -c AppleSmartBattery | grep -i "DesignCapacity" | awk '{print $3}')
+    max=$(ioreg -r -c AppleSmartBattery | grep -i "MaxCapacity" | awk '{print $3}')
+
+    if [[ -z "$design" || -z "$max" ]]; then
+        echo "Battery health: unavailable"
+        return
+    fi
+
+    health=$(( max * 100 / design ))
+
+    echo "Battery health: $health%"
+}
+
+drop=$(( startPercent - endPercent ))
+elapsedMinutes=$(( (endTime - startTime) / 60 ))
+
+if [ "$drop" -le 0 ]; then
+    runtimeMinutes=0
+    echo "Estimated runtime: $runtimeMinutes min"
+    echo "Battery did not drop enough to estimate runtime."
+else
+    drainRate=$(echo "scale=4; $drop / $elapsedMinutes" | bc -l)
+    runtimeMinutes=$(echo "100 / $drainRate" | bc -l | cut -d'.' -f1)
+
+    echo "Battery drop: $drop %"
+    echo "Drain rate: $drainRate % per minute"
+    echo "Estimated runtime: $runtimeMinutes min"
+fi
+
+echo "Test complete. Close this window when done."
+read -p "Press Enter to exit..."

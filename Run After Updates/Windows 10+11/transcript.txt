@@ -1,0 +1,52 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261120134850
+Username: MSI\guilh
+RunAs User: MSI\guilh
+Configuration Name: 
+Machine: MSI (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File D:\Run After Updates\Windows 10+11\main.ps1
+Process ID: 5580
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is D:\Run After Updates\Windows 10+11\transcript.txt
+True
+Saving power settings to D:\Run After Updates\Windows 10+11\config\powerSettings.json
+VERBOSE: Disabling monitor timeout
+
+
+VERBOSE: Disabling sleep timeout
+
+
+VERBOSE: Disabling hibernate timeout
+
+
+===================================
+ Windows Automation
+===================================
+
+1. Install Packages
+2. Battery Test
+3. Get System Info And Create Reports
+4. Run Everything
+0. Exit
+
+Select an option:
+2
+
+Laptop is plugged into power.
+Please unplug charger...
+Running on battery.
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+**********************
+Windows PowerShell transcript end
+End time: 20261120135451
+**********************
